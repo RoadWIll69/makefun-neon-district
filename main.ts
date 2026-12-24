@@ -26,3 +26,4 @@ if (existsSync(join(root, 'screenshots'))) {
 }
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
 console.log('NEON DISTRICT dossier written to', join(out, 'dossier.json'));
+console.log('Game files and screenshots copied beside it.');

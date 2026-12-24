@@ -50,6 +50,7 @@ const peds = [];
 for (let i = 0; i < 40; i++) peds.push({ x: rnd() * WORLD, y: rnd() * WORLD, a: rnd() * 6.28, c: ['#fda4af', '#93c5fd', '#fde68a', '#6ee7b7'][i % 4] });
 
 const player = { x: 400, y: 2600, a: -1.2, speed: 0, inCar: false, car: { x: 470, y: 2600, a: 0, v: 0 } };
+const pickups = LANDMARKS.map((l, i) => ({ x: l.x + 90, y: l.y + 70, taken: false, id: i }));
 let mission = 0, cash = 0, started = !!shot, t = 0, dayT = shot === 'night' ? 0.82 : 0.35;
 const keys = {};
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; started = true; if (e.key.toLowerCase() === 'e') toggleCar(); });
@@ -94,6 +95,7 @@ function update(dt) {
   for (const p of peds) { p.x += Math.cos(p.a) * 34 * dt; p.y += Math.sin(p.a) * 34 * dt; if (rnd() < 0.002) p.a = rnd() * 6.28; }
   const goal = MISSIONS[mission];
   if (goal && Math.hypot(player.x - goal.x, player.y - goal.y) < 64) { cash += 175; mission++; }
+  for (const p of pickups) if (!p.taken && Math.hypot(player.x - p.x, player.y - p.y) < 42) { p.taken = true; cash += 40; }
 }
 
 function drawCar(x, y, a, c, big) {
@@ -161,6 +163,7 @@ function render() {
     ctx.fillRect(l.x - tw / 2, l.y - 22, tw, 22);
     ctx.fillStyle = '#f5d0fe'; ctx.fillText(l.name, l.x, l.y - 6);
   }
+  for (const p of pickups) if (!p.taken) { ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(p.x, p.y, 11 + Math.sin(t * 4) * 2, 0, 7); ctx.fill(); ctx.fillStyle = '#052e16'; ctx.font = 'bold 13px Verdana'; ctx.textAlign = 'center'; ctx.fillText('$', p.x, p.y + 5); }
   for (const p of peds) if (p.x > camX - 40 && p.y > camY - 40 && p.x < camX + W + 40 && p.y < camY + H + 40) drawPerson(p.x, p.y, p.a, p.c, false);
   for (const c of cars) if (c.x > camX - 80 && c.y > camY - 80 && c.x < camX + W + 80 && c.y < camY + H + 80)
     drawCar(c.x, c.y + (c.horiz ? 22 * c.dir : 0), c.horiz ? (c.dir > 0 ? 0 : Math.PI) : (c.dir > 0 ? Math.PI / 2 : -Math.PI / 2), c.c, false);
